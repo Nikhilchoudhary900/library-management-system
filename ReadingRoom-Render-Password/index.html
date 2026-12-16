@@ -1,0 +1,126 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Reading Room</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f0;color:#183d36;font:15px/1.45 system-ui}header{background:#123e36;color:white}header div,main{max-width:1080px;margin:auto;padding:20px}header div,.row,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.row,header div{justify-content:space-between}strong{font: bold 24px Georgia}button,input,select{font:inherit;border:1px solid #d8e2db;padding:10px 14px;border-radius:10px;color:inherit;background:white;max-width:100%}button{cursor:pointer;font-weight:600}button:hover{border-color:#519989}.primary,.active{background:#176956;color:white;border-color:transparent}header button{background:#285048;border:none;font-size:13px}nav{gap:6px;margin-bottom:24px}nav button{background:none;border-color:transparent;padding:9px 12px}h1{font:normal 34px Georgia;margin:10px 0 20px}h2{font-size:18px;margin:4px 0 14px}section,dialog,article{border:1px solid #dfe6de;border-radius:17px;background:white;padding:20px;margin:14px 0;min-width:0}section{overflow:auto}small,label{display:block;color:#59716a;font-size:13px}label{margin:14px 0}label>*{width:100%;display:block;margin-top:5px;color:#183d36;font-size:16px}dialog,#login{width:min(400px,94vw);margin:auto;color:inherit}dialog::backdrop{background:#13322e88}#login{margin-top:12vh;padding:28px}table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}td,th{padding:13px 10px;border-bottom:1px solid #edf0eb}th{font-size:12px;color:#59716a}td button{padding:6px 12px;font-size:13px}.stats,.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.stats article{margin:0}.stats b{font-size:clamp(18px,2vw,26px);display:block;margin-top:10px;overflow-wrap:anywhere}.stats article:first-child{background:#d9eedf}.grid{grid-template-columns:repeat(auto-fill,minmax(105px,1fr));margin-top:16px}.grid button{background:#e4f3e9;padding:16px 6px}.grid .taken{background:#f8ecdb;color:#86571d}.grid small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.due,output{color:#ac4a20}output{display:block;margin:10px 0}#login button{width:100%}#login strong{color:#176956}p{max-width:65ch}#list{overflow:auto}
+@media(max-width:650px){main{padding:14px}.stats{grid-template-columns:1fr 1fr}article,section{padding:13px}nav button{padding:8px;font-size:14px}header div{padding:14px}h1{font-size:28px}strong{font-size:21px}td,th{padding:10px 7px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+[hidden]{display:none!important}body:has(#app[hidden]){background:radial-gradient(ellipse at 50% 20%,#fcfbef,#deece4);min-height:100vh;display:grid;place-items:center;padding:16px}section#login{margin:auto;box-shadow:0 20px 70px #16463113;width:min(430px,100%);padding:clamp(22px,6vw,36px)}.brand{display:flex;align-items:center;gap:12px;margin-bottom:30px}#login h1{font-size:29px;margin-bottom:8px}#hint{color:#526961;margin:0 0 24px}#auth button{margin:8px 0;padding:13px}#login small{margin-top:20px;border-top:1px solid #e1ebe6;padding-top:18px}button:disabled{opacity:.6;cursor:wait}</style>
+<section id=login>
+<div class=brand><svg width="39" height="39" viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="11" fill="#176956"/><path d="M8 11 Q14 10 20 14 Q26 10 32 11 V28 Q26 27 20 31 Q14 27 8 28 Z M20 14V31" stroke="#ecf6cf" stroke-width="2" stroke-linejoin="round"/></svg><strong>Reading Room</strong></div>
+<h1 id=title>Admin sign in</h1><p id=hint>Checking account…</p>
+<form id=auth hidden>
+<input name=username value="admin" autocomplete=username hidden>
+<label>Admin password<input id=pw type=password required maxlength=200 autocomplete=current-password></label>
+<label id=repeat hidden>Confirm password<input id=again type=password maxlength=200 autocomplete=new-password></label>
+<button class=primary id=submit>Sign in</button>
+</form>
+<output id=err role=alert></output><button id=retry hidden onclick="location.reload()">Retry</button>
+<small>Private access · Sign out when finished</small>
+</section>
+<div id=app hidden><header><div><strong>Reading Room</strong><span><button onclick="load()">Refresh</button> <button onclick="lock()">Sign out</button> </span></div></header><main><nav id=nav></nav><output id=notice></output><div id=panel></div></main></div><dialog id=box></dialog>
+<script>
+const $=x=>document.getElementById(x), esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),cash=x=>'₹'+(x/100).toLocaleString('en-IN',{maximumFractionDigits:2}),tabs=['Overview','Students','Seats','Fees','Settings'],shifts=['Morning','Evening','Full day']
+let db,page=0,shift='Morning',month='',busy=false
+async function api(action,data={}){
+ const r=await fetch('/api',{method:'POST',headers:{'X-Library':'1','X-Session':token,'Content-Type':'application/json'},body:JSON.stringify({...data,action,rev:db?.rev})})
+ if(r.status===401&&action!=='login'){lock();throw Error('Session expired.')}
+ if(action==='backup'&&r.ok)return new Blob([JSON.stringify(await r.json(),null,2)],{type:'application/json'})
+ const v=await r.json()
+ if(!r.ok)throw Error(v.error)
+ return v
+}
+async function load(action='read',data={}){
+ if(busy)return
+ busy=true
+ try{db=await api(action,data);month ||= db.today.slice(0,7);$('login').hidden=true;$('app').hidden=false;$('box').close();$('notice').textContent=db.warning||'';draw()}
+ catch(e){if(!db)$('err').textContent=e.message;else alert(e.message)}
+ finally{busy=false}
+}
+const active=()=>db.students.filter(s=>!s.ended),paid=(s,m)=>db.payments.filter(p=>p.month===m&&p.student===s.id).reduce((a,p)=>a+p.amount,0),find=i=>db.students.find(s=>s.id===i)
+const table=(cols,rows)=>'<table><tr>'+cols.map(c=>'<th>'+c+'</th>').join('')+'</tr>'+rows.join('')+'</table>'+(rows.length?'':'<p>No records yet.</p>')
+const person=s=>'<b>'+esc(s.name)+'</b><small>#'+s.id+' · '+esc(s.phone||'No phone')+'</small>'
+function students(q=''){
+ return table(['Student','Seat','Shift','Monthly fee',''],active().filter(s=>(s.name+' '+s.phone).toLowerCase().includes(q.toLowerCase())).map(s=>`<tr><td>${person(s)}</td><td>${s.seat||'—'}</td><td>${s.shift}</td><td>${cash(s.fee)}</td><td><button onclick="edit(${s.id})">Edit</button></td></tr>`))
+}
+function draw(){
+ $('nav').innerHTML=tabs.map((t,i)=>`<button class="${page===i?'active':''}" onclick="page=${i};draw()">${t}</button>`).join('')
+ let a=active(),m=db.today.slice(0,7),used=new Set(a.map(s=>s.seat).filter(Boolean)).size
+ let h=`<div class=row><h1>${tabs[page]}</h1>${page<3?'<button class=primary onclick="edit()">+ Add student</button>':''}</div>`
+ if(page===0)h+=`<div class=stats>${[['Active students',a.length],['Assigned seats',used+' / '+db.capacity],['Collected · '+m,cash(db.payments.filter(p=>p.month===m).reduce((v,p)=>v+p.amount,0))],['Active dues · '+m,cash(a.reduce((v,s)=>v+Math.max(0,s.fee-paid(s,m)),0))]].map(([k,v])=>'<article><small>'+k+'</small><b>'+v+'</b></article>').join('')}</div><section><h2>Shift availability</h2>${shifts.slice(0,2).map(x=>{let n=a.filter(s=>s.seat&&(s.shift===x||s.shift==='Full day')).length;return '<p class=row>'+x+' <progress max="'+db.capacity+'" value="'+n+'"></progress><b>'+(db.capacity-n)+' free</b></p>'}).join('')}</section>`
+ if(page<2)h+='<section><div class=row><h2>Student register</h2><input type=search placeholder="Search name or phone" oninput="$(\'list\').innerHTML=students(this.value)"></div><div id=list>'+students()+'</div></section>'
+ if(page===1)h+='<section><h2>Archived students</h2>'+table(['Student','Joined','Left'],db.students.filter(s=>s.ended).map(s=>'<tr><td>'+person(s)+'</td><td>'+s.joined+'</td><td>'+s.ended+'</td></tr>'))+'</section>'
+ if(page===2)h+=`<section><select onchange="shift=this.value;draw()">${options(shifts.slice(0,2),shift)}</select><p>Select a free seat to register a student. Full-day bookings cover both shifts.</p><div class=grid>${Array.from({length:db.capacity},(_,j)=>{let s=taken(j+1,shift);return `<button class="${s?'taken':''}" onclick="edit(${s?.id||0},${j+1})">S-${j+1}<small>${s?esc(s.name):'Available'}</small></button>`}).join('')}</div></section>`
+ if(page===3)h+=`<input type=month max="${m}" value="${month}" onchange="if(this.value&&this.validity.valid){month=this.value;draw()}"><section>${table(['Student','Fee','Paid','Due',''],db.students.filter(s=>s.joined.slice(0,7)<=month&&(!s.ended||s.ended.slice(0,7)>=month)).map(s=>{let p=paid(s,month),fee=db.rates.find(r=>r.student===s.id&&r.month<=month).fee,due=Math.max(0,fee-p);return `<tr><td>${person(s)}</td><td>${cash(fee)}</td><td>${cash(p)}</td><td class=due>${cash(due)}</td><td>${due?`<button class=primary onclick="pay(${s.id},${due})">Collect</button>`:'Paid'}</td></tr>`}))}</section><section><h2>Payment history</h2>${table(['Receipt','Student','Date','Amount'],db.payments.filter(p=>p.month===month).map(p=>`<tr><td>#${p.id}</td><td>${person(find(p.student))}</td><td>${p.day}</td><td>${cash(p.amount)}</td></tr>`))}</section>`
+ if(page===4)h+=`<section><h2>Change password</h2>
+ <form id="changePassword" style="max-width:420px" onsubmit="updatePassword(event)">
+ <input name="username" value="admin" autocomplete="username" hidden>
+ <label>Current password<input type="password" name="current" autocomplete="current-password" maxlength="200" required></label>
+ <label>New password · at least 16 characters<input type="password" name="replacement" autocomplete="new-password" minlength="16" maxlength="200" required></label>
+ <label>Confirm new password<input type="password" name="confirmation" autocomplete="new-password" maxlength="200" required></label>
+ <small>Changing the password signs you out on all devices.</small><br>
+ <button class="primary">Change password</button><output role="status"></output></form></section><section><h2>Study seats</h2><form onsubmit="event.preventDefault();load('capacity',{capacity:this.capacity.value})"><input type=number name=capacity required min=1 max=1000 value="${db.capacity}"> <button>Save capacity</button></form></section><section><h2>Database backup</h2><p>The database retains up to 101 recent versions. Download a separate JSON copy after each working day and store it on an encrypted drive. It contains private student and payment records.</p><button class=primary onclick="download()">Download backup</button></section>`
+ $('panel').innerHTML=h
+}
+function options(arr,x){return arr.map(v=>'<option '+(v===x?'selected':'')+'>'+v+'</option>').join('')}
+function taken(n,x,id){return active().find(s=>s.id!==id&&s.seat===n&&(x===s.shift||x==='Full day'||s.shift==='Full day'))}
+function form(title,fields,submit){
+ $('box').innerHTML='<h2>'+title+'</h2><form>'+fields+'<div class=row><button type=button onclick="$(\'box\').close()">Cancel</button><button class=primary>Save</button></div></form>'
+ $('box').querySelector('form').onsubmit=e=>{e.preventDefault();submit(Object.fromEntries(new FormData(e.target)))}
+ $('box').showModal()
+}
+function edit(id=0,n=0){
+ let s=find(id)||{name:'',phone:'',seat:n,shift,fee:0}
+ form(id?'Edit student':'New student',`<label>Name<input required name=name maxlength=70 value="${esc(s.name)}"></label><label>Phone<input name=phone type=tel maxlength=25 value="${esc(s.phone)}"></label><label>Shift<select id=shift name=shift>${options(shifts,s.shift)}</select></label><label>Seat<select id=seat name=seat></select></label><label>Monthly fee from this month (₹)<input type=number required name=fee step=.01 min=0 value="${s.fee/100}"></label>${id?`<p><button type=button class=due onclick="if(confirm('Archive student and release this seat?'))load('archive',{id:${id}})">Archive student</button></p>`:''}`,v=>load('student',{...v,id}))
+ function seats(w){$('seat').innerHTML='<option value="0">Unassigned</option>'+options(Array.from({length:db.capacity},(_,i)=>i+1).filter(i=>!taken(i,$('shift').value,id)),w)}
+ seats(s.seat);$('shift').onchange=()=>seats(Number($('seat').value))
+}
+function pay(id,due){form('Collect fee',`<p>${esc(find(id).name)} · ${month}</p><label>Amount (₹)<input required type=number min=.01 max="${due/100}" step=.01 name=amount value="${due/100}"></label>`,v=>{if(confirm('Record ₹'+v.amount+' for '+find(id).name+'?'))load('pay',{...v,id,month})})}
+async function download(){try{let a=document.createElement('a');a.href=URL.createObjectURL(await api('backup'));a.download='reading-room-'+db.today+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}catch(e){alert(e.message)}}
+let token=''
+async function start(){
+ try{
+  $('hint').textContent='Enter your password to manage students, seats and fees.'
+  $('auth').hidden=false
+  $('auth').onsubmit=async e=>{
+   e.preventDefault()
+   $('submit').disabled=true
+   $('err').textContent=''
+   try{
+    const session=await api('login',{password:$('pw').value})
+    token=session.token
+    $('auth').reset()
+
+    await load()
+   }catch(e){$('err').textContent=e.message}
+   finally{$('submit').disabled=false}
+  }
+ }catch(e){$('hint').textContent='Unable to open sign-in.';$('retry').hidden=false}
+}
+async function updatePassword(event){
+ event.preventDefault()
+ const f=event.target,btn=f.querySelector('button'),msg=f.querySelector('output')
+ const {current,replacement,confirmation}=Object.fromEntries(new FormData(f))
+ if(replacement.trim().length<16)return msg.textContent='Use at least 16 characters.'
+ if(current===replacement)return msg.textContent='Choose a different password.'
+ if(replacement!==confirmation)return msg.textContent='New passwords do not match.'
+ btn.disabled=true
+ msg.textContent='Updating password…'
+ try{
+  await api('password',{password:current,next:replacement})
+  f.reset()
+  alert('Password updated. Sign in with your new password.')
+  lock()
+ }catch(e){msg.textContent=e.message}
+ finally{btn.disabled=false}
+}
+function lock(){
+ const old=token
+ token='';db=null
+ $('box').close();$('app').hidden=true;$('panel').replaceChildren()
+ if(old)fetch('/api',{method:'POST',keepalive:true,headers:{'X-Library':'1','X-Session':old,'Content-Type':'application/json'},body:JSON.stringify({action:'logout'})}).catch(()=>{})
+ location.reload()
+}
+window.addEventListener('pagehide',()=>{
+ if(token)fetch('/api',{method:'POST',keepalive:true,headers:{'X-Library':'1','X-Session':token,'Content-Type':'application/json'},body:JSON.stringify({action:'logout'})}).catch(()=>{})
+})
+window.addEventListener('pageshow',e=>{if(e.persisted)lock()})
+start()
+</script></html>

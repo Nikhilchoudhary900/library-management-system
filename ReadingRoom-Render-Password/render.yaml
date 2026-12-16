@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: reading-room-admin
+    runtime: node
+    plan: free
+    buildCommand: node --check server.mjs && node test.mjs
+    startCommand: node server.mjs
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SECRET_KEY
+        sync: false
