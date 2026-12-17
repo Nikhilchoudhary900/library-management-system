@@ -1,10 +1,20 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Reading Room</title>
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>StudySpace</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f5f6f0;color:#183d36;font:15px/1.45 system-ui}header{background:#123e36;color:white}header div,main{max-width:1080px;margin:auto;padding:20px}header div,.row,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.row,header div{justify-content:space-between}strong{font: bold 24px Georgia}button,input,select{font:inherit;border:1px solid #d8e2db;padding:10px 14px;border-radius:10px;color:inherit;background:white;max-width:100%}button{cursor:pointer;font-weight:600}button:hover{border-color:#519989}.primary,.active{background:#176956;color:white;border-color:transparent}header button{background:#285048;border:none;font-size:13px}nav{gap:6px;margin-bottom:24px}nav button{background:none;border-color:transparent;padding:9px 12px}h1{font:normal 34px Georgia;margin:10px 0 20px}h2{font-size:18px;margin:4px 0 14px}section,dialog,article{border:1px solid #dfe6de;border-radius:17px;background:white;padding:20px;margin:14px 0;min-width:0}section{overflow:auto}small,label{display:block;color:#59716a;font-size:13px}label{margin:14px 0}label>*{width:100%;display:block;margin-top:5px;color:#183d36;font-size:16px}dialog,#login{width:min(400px,94vw);margin:auto;color:inherit}dialog::backdrop{background:#13322e88}#login{margin-top:12vh;padding:28px}table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}td,th{padding:13px 10px;border-bottom:1px solid #edf0eb}th{font-size:12px;color:#59716a}td button{padding:6px 12px;font-size:13px}.stats,.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.stats article{margin:0}.stats b{font-size:clamp(18px,2vw,26px);display:block;margin-top:10px;overflow-wrap:anywhere}.stats article:first-child{background:#d9eedf}.grid{grid-template-columns:repeat(auto-fill,minmax(105px,1fr));margin-top:16px}.grid button{background:#e4f3e9;padding:16px 6px}.grid .taken{background:#f8ecdb;color:#86571d}.grid small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.due,output{color:#ac4a20}output{display:block;margin:10px 0}#login button{width:100%}#login strong{color:#176956}p{max-width:65ch}#list{overflow:auto}
-@media(max-width:650px){main{padding:14px}.stats{grid-template-columns:1fr 1fr}article,section{padding:13px}nav button{padding:8px;font-size:14px}header div{padding:14px}h1{font-size:28px}strong{font-size:21px}td,th{padding:10px 7px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-[hidden]{display:none!important}body:has(#app[hidden]){background:radial-gradient(ellipse at 50% 20%,#fcfbef,#deece4);min-height:100vh;display:grid;place-items:center;padding:16px}section#login{margin:auto;box-shadow:0 20px 70px #16463113;width:min(430px,100%);padding:clamp(22px,6vw,36px)}.brand{display:flex;align-items:center;gap:12px;margin-bottom:30px}#login h1{font-size:29px;margin-bottom:8px}#hint{color:#526961;margin:0 0 24px}#auth button{margin:8px 0;padding:13px}#login small{margin-top:20px;border-top:1px solid #e1ebe6;padding-top:18px}button:disabled{opacity:.6;cursor:wait}</style>
+:root{--bg:#f5f7fb;--panel:#fff;--ink:#172438;--muted:#64748b;--line:#e4e9f0;--primary:#315bda;--nav:#14223a;--green:#087f62;--red:#bb3e46;--amber:#a46505}*{box-sizing:border-box}body{margin:0;font:14px/1.5 system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--ink)}button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #9cb5ff;outline-offset:2px}button{border:0;border-radius:9px;padding:10px 14px;font-weight:650;background:#edf1fa;color:var(--ink)}button.primary{background:var(--primary);color:white}button.small{padding:6px 10px;font-size:12px}button.danger{color:var(--red);background:#fff0f1}button.ghost{background:transparent;color:var(--muted)}.layout{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}.sidebar{background:var(--nav);color:#e5ebf7;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:24px 16px}.brand{display:flex;align-items:center;gap:12px;padding:0 10px 35px}.mark{height:40px;width:40px;display:grid;place-items:center;background:#4569ef;border-radius:12px;color:#fff}.mark svg{width:24px;height:24px}.brand b{font-size:19px;letter-spacing:-.6px}.brand small{display:block;color:#a5b2c9;font-size:11px}.nav-label{font-size:10px;letter-spacing:1.4px;color:#92a3c1;margin:0 12px 10px;text-transform:uppercase;font-weight:700}.nav{display:grid;gap:5px}.nav button{display:flex;align-items:center;gap:12px;color:#afbdd3;background:transparent;text-align:left;padding:12px;font-weight:550}.nav button.active{background:#29436c;color:#fff}.nav svg{width:19px;height:19px;stroke-width:1.7}.side-bottom{margin-top:auto;border-top:1px solid #30415d;padding:16px 10px 0;color:#b0bed3;font-size:12px}.side-bottom b{color:white}.main{min-width:0}.top{height:76px;background:white;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 32px;gap:10px}.top .crumb{color:var(--muted)}.profile{display:flex;align-items:center;gap:10px}.avatar{border-radius:50%;background:#e8edff;color:var(--primary);height:36px;width:36px;display:grid;place-items:center;font-weight:800}.profile small{display:block;color:var(--muted)}.content{max-width:1400px;margin:auto;padding:30px 32px}.head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:25px}.head h1{font-size:28px;letter-spacing:-.8px;line-height:1.2;margin:0 0 6px}.head p{margin:0;color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:20px}.panel,.stat{background:white;border:1px solid var(--line);border-radius:14px;box-shadow:0 3px 10px #162b4f04}.stat{padding:19px;min-width:0}.stat .symbol{height:36px;width:36px;border-radius:10px;background:#edf1ff;color:var(--primary);display:grid;place-items:center;margin-bottom:13px}.symbol svg{height:19px;width:19px}.stat span{color:var(--muted);font-weight:550}.stat strong{display:block;font-size:29px;line-height:1.3;letter-spacing:-.8px;margin:4px 0}.stat small{color:var(--muted)}.two{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;margin-bottom:20px}.panel{padding:20px;min-width:0}.panel h2{font-size:16px;margin:0 0 5px}.sub{color:var(--muted);font-size:12px;margin:0 0 18px}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}.panel-head h2{margin:0}.bar{height:12px;border-radius:10px;overflow:hidden;background:#e9edf4;display:flex}.bar div{background:var(--primary);height:100%}.occupancy{display:flex;gap:25px;align-items:center;padding:10px 0 18px}.ring{width:135px;height:135px;border-radius:50%;display:grid;place-items:center;flex-shrink:0}.ring-inner{width:107px;height:107px;border-radius:50%;background:white;display:grid;place-content:center;text-align:center}.ring-inner b{font-size:26px}.ring-inner small{color:var(--muted)}.legend{display:grid;gap:9px;flex:1}.legend div{display:flex;align-items:center;gap:8px}.dot{width:9px;height:9px;border-radius:50%;background:var(--primary);display:inline-block}.legend b{margin-left:auto}.legend .gray{background:#e2e7f0}.shifts{display:grid;gap:15px}.shift-row{display:grid;gap:6px}.shift-row>div:first-child{display:flex;justify-content:space-between;gap:10px}.shift-row small{color:var(--muted)}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}.toolbar input{flex:1;min-width:160px}.toolbar input,.toolbar select,form input,form select{background:white;border:1px solid #dce3ed;border-radius:8px;padding:10px 12px;color:var(--ink);min-width:0}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:left}th{font-size:11px;text-transform:uppercase;letter-spacing:.45px;color:var(--muted);background:#f7f9fc;padding:12px 14px}td{padding:13px 14px;border-bottom:1px solid var(--line)}tr:last-child td{border-bottom:0}.person{display:flex;gap:9px;align-items:center}.person .avatar{height:32px;width:32px;font-size:12px}.person small{display:block;color:var(--muted)}.pill{display:inline-block;border-radius:99px;font-size:11px;font-weight:700;padding:4px 9px;background:#edf1fa;color:#52617a}.pill.green{background:#e5f6ef;color:var(--green)}.pill.amber{background:#fff4dd;color:var(--amber)}.pill.red{background:#ffebed;color:var(--red)}.seat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:12px}.seat{border:1px solid #dce6ef;background:#f8fafc;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:8px;border-radius:12px}.seat.taken{background:#eaf0ff;border-color:#b8cafa;color:#284ab6}.seat small{font-size:11px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.seat svg{height:22px;width:22px}.empty{text-align:center;color:var(--muted);padding:30px 12px}.note{background:#eef3ff;border-radius:10px;padding:11px 14px;color:#405b97;margin-bottom:18px;font-size:12px}.actions{display:flex;gap:6px}.field{display:grid;gap:5px}.field label{font-size:12px;font-weight:650;color:#475569}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.form-grid .wide{grid-column:1/-1}dialog{border:1px solid var(--line);border-radius:17px;padding:24px;width:min(520px,calc(100% - 28px));max-height:90vh;overflow:auto;box-shadow:0 22px 80px #15223d40;color:var(--ink)}dialog::backdrop{background:#14223a80}dialog h2{margin:0 0 18px;font-size:22px}form .foot{display:flex;justify-content:flex-end;gap:8px;margin-top:22px}.toast{position:fixed;right:22px;bottom:22px;padding:13px 18px;background:#14223a;color:white;border-radius:10px;z-index:100;box-shadow:0 8px 30px #0002}.hidden{display:none!important}.mobile-menu{display:none}.setting{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:16px 0;border-bottom:1px solid var(--line)}.setting:last-child{border:0}.setting p{margin:4px 0;color:var(--muted);font-size:12px}.setting input{width:100px}.money{font-variant-numeric:tabular-nums}.fine{font-size:12px;color:var(--muted)}@media(max-width:1050px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}}@media(max-width:720px){.layout{display:block}.sidebar{position:fixed;z-index:30;left:0;width:248px;transform:translateX(-100%);transition:transform .2s}.sidebar.open{transform:translateX(0)}.mobile-menu{display:inline-flex}.top{height:64px;padding:0 15px}.content{padding:20px 14px}.head h1{font-size:24px}.head{align-items:flex-start}.head .primary{white-space:nowrap;padding:9px 10px}.stats{gap:9px}.stat{padding:13px}.stat strong{font-size:24px}.panel{padding:14px}.profile div:last-child{display:none}.occupancy{gap:15px}.form-grid{grid-template-columns:1fr}.form-grid .wide{grid-column:auto}}
+ .save-status{display:inline-flex;align-items:center;gap:.35rem;font-size:.875rem;font-weight:600;color:#475569;white-space:nowrap}
+.save-status[data-state="saved"]{color:#166534}
+.save-status[data-state="error"],.save-status[data-state="offline"]{color:#b91c1c}
+ .account{position:relative}
+.account summary{cursor:pointer;padding:.45rem .7rem;border:1px solid var(--line);border-radius:8px;font-size:.875rem;font-weight:600}
+.account-menu{position:absolute;z-index:5;top:calc(100% + .5rem);right:0;min-width:12rem;padding:.85rem;background:white;border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px #0f172a1a}
+.account-menu small{display:block;color:var(--muted);margin:.2rem 0 .65rem}
+.account-menu a{display:block;color:var(--primary);font-weight:600}
+@media(max-width:540px){.top .crumb{display:none}}
+[hidden]{display:none!important}.sidebar{top:0}.sidebar .nav{display:grid}.content>section:not(.panel),#login{background:white;border:1px solid var(--line);border-radius:14px;margin-bottom:18px;padding:20px;overflow:auto}#app .stat strong{font-family:inherit;font-weight:700;overflow-wrap:anywhere}.setting small,label{display:block;color:var(--muted)}label{margin:12px 0}label input,label select{display:block;margin-top:4px;width:100%}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(95px,1fr));gap:10px}.grid button{color:var(--green);background:#e4f5ef}.grid button.taken{color:#234695;background:#e8eeff}.grid small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}.due,output{color:#a33236}output:not(:empty){display:block;padding:10px 0}#notice{color:var(--green)}.toolbar input[type=search]{flex:1}.content section h2{font-size:16px}.content .panel{overflow:auto}#login{width:min(400px,94vw);margin:12vh auto;padding:30px}#login .brand{display:flex;align-items:center;gap:10px;padding:0 0 24px;color:var(--primary);font-size:20px}#login button{width:100%}#login small{display:block;margin-top:20px;color:var(--muted)}.account-menu button{width:100%;margin:4px 0}.config{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.config input{width:95px}#box{padding:22px}#box label{display:block}#box h2{margin-bottom:14px}#list{overflow:auto}#panel>section{min-width:0}.nav button:hover{background:#29436c}#panel input[type=month]{width:100%;margin-bottom:12px}#panel .stat{min-width:0}
+@media(max-width:720px){.sidebar{height:100dvh;overflow-y:auto}.crumb{display:none}.setting{flex-wrap:wrap;gap:8px}.occupancy{flex-wrap:wrap}.stat strong{font-size:20px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.content>section:not(.panel){padding:13px}.toolbar{flex-wrap:wrap}.toolbar input[type=search]{min-width:140px}#panel .stat{padding:12px}#panel .stat strong{font-size:20px}}
+input,select{border:1px solid var(--line);border-radius:9px;padding:11px 12px;max-width:100%;background:white;color:var(--ink)}.sidebar{top:0}.sidebar.open{box-shadow:10px 0 32px #14223a24}.setting button{white-space:nowrap}.nav button{text-align:left}#panel>section:not(.panel) h2{margin-top:0}#login strong{letter-spacing:-.5px}.student-actions{display:flex;align-items:center;gap:7px;white-space:nowrap}.student-actions .danger{color:#b92e40;background:#fff0f2}.student-actions .danger:hover{background:#ffe0e5}</style>
 <section id=login>
-<div class=brand><svg width="39" height="39" viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="11" fill="#176956"/><path d="M8 11 Q14 10 20 14 Q26 10 32 11 V28 Q26 27 20 31 Q14 27 8 28 Z M20 14V31" stroke="#ecf6cf" stroke-width="2" stroke-linejoin="round"/></svg><strong>Reading Room</strong></div>
+<div class=brand><svg width="39" height="39" viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="11" fill="#315bda"/><path d="M8 11 Q14 10 20 14 Q26 10 32 11 V28 Q26 27 20 31 Q14 27 8 28 Z M20 14V31" stroke="#ecf6cf" stroke-width="2" stroke-linejoin="round"/></svg><strong>StudySpace</strong></div>
 <h1 id=title>Admin sign in</h1><p id=hint>Checking account…</p>
 <form id=auth hidden>
 <input name=username value="admin" autocomplete=username hidden>
@@ -15,9 +25,9 @@
 <output id=err role=alert></output><button id=retry hidden onclick="location.reload()">Retry</button>
 <small>Private access · Sign out when finished</small>
 </section>
-<div id=app hidden><header><div><strong>Reading Room</strong><span><button onclick="load()">Refresh</button> <button onclick="lock()">Sign out</button> </span></div></header><main><nav id=nav></nav><output id=notice></output><div id=panel></div></main></div><dialog id=box></dialog>
+<div id=app hidden><div class="layout"><aside class="sidebar" id="sidebar"><div class=brand><div class=mark id=logo></div><div><b>StudySpace</b><small>LIBRARY MANAGEMENT</small></div></div><div class=nav-label>Workspace</div><nav class=nav id=nav></nav><div class=side-bottom><b>Admin workspace</b></div></aside><main class=main><header class=top><button class="mobile-menu ghost" aria-label="Menu" onclick="$('sidebar').classList.toggle('open')">☰</button><span class=crumb id=crumb></span><div class=row><button class="ghost small" onclick="load()">Refresh</button><details class=account><summary>Account</summary><div class=account-menu><button onclick="this.closest('details').open=false;go(4)">Settings</button><button onclick="lock()">Sign out</button></div></details></div></header><div class=content><output id=notice></output><div id=panel></div></div></main></div></div><dialog id=box></dialog>
 <script>
-const $=x=>document.getElementById(x), esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),cash=x=>'₹'+(x/100).toLocaleString('en-IN',{maximumFractionDigits:2}),tabs=['Overview','Students','Seats','Fees','Settings'],shifts=['Morning','Evening','Full day']
+const $=x=>document.getElementById(x), esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),cash=x=>'₹'+(x/100).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2}),tabs=['Dashboard','Students','Seat allocation','Fees & payments','Settings','Attendance'],shifts=['Morning','Evening','Full day']
 let db,page=0,shift='Morning',month='',busy=false
 async function api(action,data={}){
  const r=await fetch('/api',{method:'POST',headers:{'X-Library':'1','X-Session':token,'Content-Type':'application/json'},body:JSON.stringify({...data,action,rev:db?.rev})})
@@ -30,33 +40,82 @@ async function api(action,data={}){
 async function load(action='read',data={}){
  if(busy)return
  busy=true
- try{db=await api(action,data);month ||= db.today.slice(0,7);$('login').hidden=true;$('app').hidden=false;$('box').close();$('notice').textContent=db.warning||'';draw()}
+ try{db=await api(action,data);month ||= db.today.slice(0,7);$('login').hidden=true;$('app').hidden=false;$('box').close();if(action==='restoreStudent'){search='';filterShift='All'}
+ $('notice').textContent=db.warning||(action==='archive'?'Student removed. Use Deleted students below to restore.':action==='restoreStudent'?'Student restored.':'');draw()}
  catch(e){if(!db)$('err').textContent=e.message;else alert(e.message)}
  finally{busy=false}
 }
 const active=()=>db.students.filter(s=>!s.ended),paid=(s,m)=>db.payments.filter(p=>p.month===m&&p.student===s.id).reduce((a,p)=>a+p.amount,0),find=i=>db.students.find(s=>s.id===i)
 const table=(cols,rows)=>'<table><tr>'+cols.map(c=>'<th>'+c+'</th>').join('')+'</tr>'+rows.join('')+'</table>'+(rows.length?'':'<p>No records yet.</p>')
-const person=s=>'<b>'+esc(s.name)+'</b><small>#'+s.id+' · '+esc(s.phone||'No phone')+'</small>'
-function students(q=''){
- return table(['Student','Seat','Shift','Monthly fee',''],active().filter(s=>(s.name+' '+s.phone).toLowerCase().includes(q.toLowerCase())).map(s=>`<tr><td>${person(s)}</td><td>${s.seat||'—'}</td><td>${s.shift}</td><td>${cash(s.fee)}</td><td><button onclick="edit(${s.id})">Edit</button></td></tr>`))
+const icons={dashboard:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',students:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',seats:'<rect x="5" y="3" width="14" height="11" rx="3"/><path d="M3 14v4h18v-4M6 18v3M18 18v3"/>',attendance:'<rect x="4" y="4" width="16" height="17" rx="2"/><path d="M8 2v4m8-4v4M4 10h16m-12 5 3 3 5-5"/>',fees:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18m-14 5h4"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="m12 2 2 3 3 .5 3 3-.5 3 1.5 2-2 4-3 .5-2 3h-4l-2-3-3-.5-2-4 1.5-2-.5-3 3-3L10 5z"/>'};const icon=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true">${icons[k]||icons.dashboard}</svg>`;$('logo').innerHTML=icon('seats');function header(title,sub,action=''){return `<div class="head"><div><h1>${title}</h1><p>${sub}</p></div>${action}</div>`}function stat(k,label,value,detail){return `<div class="stat"><div class="symbol">${icon(k)}</div><span>${label}</span><strong>${value}</strong><small>${detail}</small></div>`}let att='',filterShift='All',search=''
+const labels=['dashboard','students','seats','fees','settings','attendance']
+function go(i){page=i;$('sidebar').classList.remove('open');draw();window.scrollTo(0,0)}
+function badge(s,m){
+ const value=paid(s,m),fee=db.rates.find(r=>r.student===s.id&&r.month<=m)?.fee??s.fee
+ return value>=fee?'<span class="pill green">Paid</span>':value?'<span class="pill amber">Partial</span>':'<span class="pill red">Due</span>'
 }
+const person=s=>`<div class="person"><div class="avatar">${esc(s.name.trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase())}</div><div><b>${esc(s.name)}</b><small>${esc(s.phone||'No phone added')}</small></div></div>`
+const seatLabel=s=>s.seat?'S-'+String(s.seat).padStart(2,'0'):'Unassigned'
+function studentRows(list,actions=true){
+ return table(['Student','Seat','Shift','Monthly fee','Payment',...(actions?['Actions']:[])],list.map(s=>`<tr><td>${person(s)}</td><td>${seatLabel(s)}</td><td>${s.shift}</td><td>${cash(s.fee)}</td><td>${badge(s,db.today.slice(0,7))}</td>${actions?`<td><div class="student-actions"><button class="small" onclick="edit(${s.id})">Edit</button> <button class="small danger" onclick="removeStudent(${s.id})">Delete</button></div></td>`:''}</tr>`))
+}
+function removeStudent(id){
+ const s=find(id)
+ if(s&&!s.ended&&confirm('Delete '+s.name+' (#'+id+') from active students? This frees their seat. Payment and attendance history will be kept. You can restore them under Deleted students.'))load('archive',{id})
+}
+function restoreStudent(id){
+ const s=find(id)
+ if(!s?.ended)return
+ const seat=s.seat<=db.capacity&&!taken(s.seat,s.shift,id)?s.seat:0
+ const note=seat?'Reassign '+seatLabel(s)+' for '+s.shift+'?':'Restore without a seat? You can assign one using Edit.'
+ if(confirm('Restore '+s.name+' (#'+id+')? '+note))load('restoreStudent',{id})
+}
+function searchList(){return studentRows(active().filter(s=>(filterShift==='All'||s.shift===filterShift)&&(s.name+' '+s.phone).toLowerCase().includes(search.toLowerCase().trim())))}
 function draw(){
- $('nav').innerHTML=tabs.map((t,i)=>`<button class="${page===i?'active':''}" onclick="page=${i};draw()">${t}</button>`).join('')
- let a=active(),m=db.today.slice(0,7),used=new Set(a.map(s=>s.seat).filter(Boolean)).size
- let h=`<div class=row><h1>${tabs[page]}</h1>${page<3?'<button class=primary onclick="edit()">+ Add student</button>':''}</div>`
- if(page===0)h+=`<div class=stats>${[['Active students',a.length],['Assigned seats',used+' / '+db.capacity],['Collected · '+m,cash(db.payments.filter(p=>p.month===m).reduce((v,p)=>v+p.amount,0))],['Active dues · '+m,cash(a.reduce((v,s)=>v+Math.max(0,s.fee-paid(s,m)),0))]].map(([k,v])=>'<article><small>'+k+'</small><b>'+v+'</b></article>').join('')}</div><section><h2>Shift availability</h2>${shifts.slice(0,2).map(x=>{let n=a.filter(s=>s.seat&&(s.shift===x||s.shift==='Full day')).length;return '<p class=row>'+x+' <progress max="'+db.capacity+'" value="'+n+'"></progress><b>'+(db.capacity-n)+' free</b></p>'}).join('')}</section>`
- if(page<2)h+='<section><div class=row><h2>Student register</h2><input type=search placeholder="Search name or phone" oninput="$(\'list\').innerHTML=students(this.value)"></div><div id=list>'+students()+'</div></section>'
- if(page===1)h+='<section><h2>Archived students</h2>'+table(['Student','Joined','Left'],db.students.filter(s=>s.ended).map(s=>'<tr><td>'+person(s)+'</td><td>'+s.joined+'</td><td>'+s.ended+'</td></tr>'))+'</section>'
- if(page===2)h+=`<section><select onchange="shift=this.value;draw()">${options(shifts.slice(0,2),shift)}</select><p>Select a free seat to register a student. Full-day bookings cover both shifts.</p><div class=grid>${Array.from({length:db.capacity},(_,j)=>{let s=taken(j+1,shift);return `<button class="${s?'taken':''}" onclick="edit(${s?.id||0},${j+1})">S-${j+1}<small>${s?esc(s.name):'Available'}</small></button>`}).join('')}</div></section>`
- if(page===3)h+=`<input type=month max="${m}" value="${month}" onchange="if(this.value&&this.validity.valid){month=this.value;draw()}"><section>${table(['Student','Fee','Paid','Due',''],db.students.filter(s=>s.joined.slice(0,7)<=month&&(!s.ended||s.ended.slice(0,7)>=month)).map(s=>{let p=paid(s,month),fee=db.rates.find(r=>r.student===s.id&&r.month<=month).fee,due=Math.max(0,fee-p);return `<tr><td>${person(s)}</td><td>${cash(fee)}</td><td>${cash(p)}</td><td class=due>${cash(due)}</td><td>${due?`<button class=primary onclick="pay(${s.id},${due})">Collect</button>`:'Paid'}</td></tr>`}))}</section><section><h2>Payment history</h2>${table(['Receipt','Student','Date','Amount'],db.payments.filter(p=>p.month===month).map(p=>`<tr><td>#${p.id}</td><td>${person(find(p.student))}</td><td>${p.day}</td><td>${cash(p.amount)}</td></tr>`))}</section>`
- if(page===4)h+=`<section><h2>Change password</h2>
+ $('nav').innerHTML=[0,1,2,5,3,4].map(i=>`<button class="${page===i?'active':''}" onclick="go(${i})">${icon(labels[i])}${tabs[i]}</button>`).join('')
+ $('crumb').textContent='Workspace / '+tabs[page]
+ const a=active(),m=db.today.slice(0,7),used=new Set(a.map(s=>s.seat).filter(Boolean)).size,percentage=Math.round(used/db.capacity*100)
+ const subtitle=['Manage your study space in one place.','Register, update and manage library members.','Choose a shift to view available and occupied seats.','Record monthly payments and outstanding balances.','Manage your library configuration and data.','Track daily student presence.']
+ let h=header(page===0?'Library overview':tabs[page],subtitle[page],page<3?'<button class="primary" onclick="edit()">+ Add student</button>':'')
+ if(page===0){
+  const collection=db.payments.filter(p=>p.month===m).reduce((n,p)=>n+p.amount,0),due=a.reduce((n,s)=>n+Math.max(0,s.fee-paid(s,m)),0)
+  h+=`<div class="stats">${stat('students','Total students',a.length,'Registered members')}${stat('seats','Seats in use',`${used}/${db.capacity}`,'Across all shifts')}${stat('attendance','Present today',a.filter(s=>db.attendance?.[db.today]?.includes(s.id)).length,'Marked present')}${stat('fees','Monthly collection',cash(collection),cash(due)+' outstanding')}</div><div class="two"><section class="panel"><h2>Seat occupancy</h2><p class="sub">Physical seats assigned in any shift</p><div class="occupancy"><div class="ring" style="background:conic-gradient(var(--primary) ${percentage}%,#e9edf4 0)"><div class="ring-inner"><b>${percentage}%</b><small>Occupied</small></div></div><div class="legend"><div><i class="dot"></i>Assigned<b>${used}</b></div><div><i class="dot gray"></i>Unassigned<b>${db.capacity-used}</b></div><button class="small" onclick="go(2)">View seat map</button></div></div></section><section class="panel"><h2>Shift utilization</h2><p class="sub">Full-day members count in both shifts</p><div class="shifts">${['Morning','Evening'].map(sh=>{let n=a.filter(s=>s.seat&&(s.shift===sh||s.shift==='Full day')).length;return `<div class="shift-row"><div><b>${sh}</b><small>${n} / ${db.capacity} seats</small></div><div class="bar"><div style="width:${n/db.capacity*100}%"></div></div></div>`}).join('')}</div></section></div><section class="panel"><div class="panel-head"><h2>Recent registrations</h2><button class="small ghost" onclick="go(1)">View all →</button></div>${studentRows(a.slice(0,5),false)}</section>`
+ }
+ if(page===1)h+=`<section><div class="toolbar"><input type=search placeholder="Search by name or phone" value="${esc(search)}" oninput="search=this.value;$('list').innerHTML=searchList()"><select aria-label="Shift" onchange="filterShift=this.value;$('list').innerHTML=searchList()">${options(['All',...shifts],filterShift)}</select></div><div id=list>${searchList()}</div></section>`
+ if(page===5){
+  att ||=db.today
+  const roster=db.students.filter(s=>s.joined<=att&&(!s.ended||s.ended>=att)),present=db.attendance?.[att]||[]
+  h+=`<section><div class=toolbar><input type=date value="${att}" max="${db.today}" onchange="if(this.value&&this.validity.valid){att=this.value;draw()}"><span class="pill green">${roster.filter(s=>present.includes(s.id)).length} present</span><button onclick="load('attendance',{day:att,all:true})">Mark all present</button></div>${table(['Student','Seat','Shift','Status','Action'],roster.map(s=>{const yes=present.includes(s.id);return `<tr><td>${person(s)}</td><td>${seatLabel(s)}</td><td>${s.shift}</td><td><span class="pill ${yes?'green':''}">${yes?'Present':'Not marked'}</span></td><td><button class=small onclick="load('attendance',{day:att,id:${s.id},present:${!yes}})">${yes?'Undo':'Mark present'}</button></td></tr>`}))}</section>`
+ }
+ if(page===3){
+  const total=db.payments.filter(p=>p.month===month).reduce((n,p)=>n+p.amount,0)
+  const due=db.students.filter(s=>s.joined.slice(0,7)<=month&&(!s.ended||s.ended.slice(0,7)>=month)).reduce((n,s)=>n+Math.max(0,(db.rates.find(r=>r.student===s.id&&r.month<=month)?.fee??s.fee)-paid(s,month)),0)
+  h+=`<div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr))">${stat('fees','Collected',cash(total),month)}${stat('fees','Outstanding',cash(due),'Fees due for selected month')}</div>`
+ }
+ if(page===1&&db.students.some(s=>s.ended))h+='<section><h2>Deleted students</h2><p class="sub">Restore a student without replacing other records. If the old seat is unavailable, the student returns unassigned.</p>'+table(['Student','Previous seat','Shift','Removed','Action'],db.students.filter(s=>s.ended).map(s=>`<tr><td>${person(s)}</td><td>${seatLabel(s)}</td><td>${s.shift}</td><td>${s.ended}</td><td><button class="small" onclick="restoreStudent(${s.id})">Restore</button></td></tr>`))+'</section>'
+ if(page===2)h+=`<section><select onchange="shift=this.value;draw()">${options(shifts.slice(0,2),shift)}</select><p>Select a free seat to register a student. Full-day bookings cover both shifts.</p><div class=grid>${Array.from({length:db.capacity},(_,j)=>{let s=taken(j+1,shift);return `<button class="${s?'taken':''}" onclick="edit(${s?.id||0},${j+1})">S-${String(j+1).padStart(2,'0')}<small>${s?esc(s.name):'Available'}</small></button>`}).join('')}</div></section>`
+ if(page===3)h+=`<input type=month max="${m}" value="${month}" onchange="if(this.value&&this.validity.valid){month=this.value;draw()}"><section>${table(['Student','Monthly fee','Paid','Balance','Status','Action'],db.students.filter(s=>s.joined.slice(0,7)<=month&&(!s.ended||s.ended.slice(0,7)>=month)).map(s=>{let p=paid(s,month),fee=db.rates.find(r=>r.student===s.id&&r.month<=month).fee,due=Math.max(0,fee-p);return `<tr><td>${person(s)}</td><td>${cash(fee)}</td><td>${cash(p)}</td><td >${cash(due)}</td><td>${badge(s,month)}</td><td>${due?`<button class=primary onclick="pay(${s.id},${due})">Record payment</button>`:'<button disabled>Paid</button>'}</td></tr>`}))}</section><section><h2>Payment history</h2>${table(['Receipt','Student','Date','Amount'],db.payments.filter(p=>p.month===month).map(p=>`<tr><td>#${p.id}</td><td>${person(find(p.student))}</td><td>${p.day}</td><td>${cash(p.amount)}</td></tr>`))}</section>`
+ if(page===4)h+=`<section><h2>Library configuration</h2>
+<div class=setting><div><b>Total physical seats</b><small>Applies to both Morning and Evening shifts.</small></div><form class=config onsubmit="event.preventDefault();load('capacity',{capacity:this.capacity.value})"><input type=number name=capacity required min=1 max=1000 value="${db.capacity}"> <button>Save capacity</button></form></div>
+<div class=setting><div><b>Export backup</b><small>Save all students, attendance, fee rates and payments. Keep copies on a separate drive.</small></div><div class=row><button onclick="download()">Export JSON</button><button onclick="exportCsv()">Export CSV</button></div></div>
+<div class=setting><div><b>Restore backup</b><small>Recover the entire library from a full CSV or JSON backup, including StudySpace JSON.</small></div><button class=primary onclick="$('restoreFile').click()">Upload backup</button></div>
+<input hidden id=restoreFile type=file accept=".csv,.json" onchange="previewRestore(this)">
+<output id="restoreStatus" role="status"></output><div id="restorePanel" style="overflow:auto"></div></section><section><h2>Import new students</h2>
+<p>Use the template to add new students. For deleted records, use Restore backup below.</p>
+<button onclick="saveFile(new Blob(['Name,Phone,Seat,Shift,Monthly Fee,Joining Date,Paid Amount,Fee Month,Payment Date\\r\\n'],{type:'text/csv'}),'Student-Template.csv')">Download CSV template</button>
+<p>Enter fees in rupees, dates as YYYY-MM-DD and shifts as Morning, Evening or Full day. Leave the seat blank for unassigned students. Blank joining dates default to today.</p>
+<details><summary>How to include a payment</summary><p>Use one row per student. Paid Amount is optional. Fee Month uses YYYY-MM and defaults to this month. Payment Date defaults to today. Leave all three blank if unpaid.</p></details>
+<label>Choose student CSV · up to 2 MB<input type="file" accept=".csv" onchange="previewCsv(this)"></label>
+<small>Review the preview before confirming. A JSON copy of the current records downloads before import. Keep it private.</small>
+<output role="status" id="csvStatus"></output><div id="csvPreview" style="overflow:auto"></div></section>
+<section><h2>Change password</h2>
  <form id="changePassword" style="max-width:420px" onsubmit="updatePassword(event)">
  <input name="username" value="admin" autocomplete="username" hidden>
  <label>Current password<input type="password" name="current" autocomplete="current-password" maxlength="200" required></label>
  <label>New password · at least 16 characters<input type="password" name="replacement" autocomplete="new-password" minlength="16" maxlength="200" required></label>
  <label>Confirm new password<input type="password" name="confirmation" autocomplete="new-password" maxlength="200" required></label>
  <small>Changing the password signs you out on all devices.</small><br>
- <button class="primary">Change password</button><output role="status"></output></form></section><section><h2>Study seats</h2><form onsubmit="event.preventDefault();load('capacity',{capacity:this.capacity.value})"><input type=number name=capacity required min=1 max=1000 value="${db.capacity}"> <button>Save capacity</button></form></section><section><h2>Database backup</h2><p>The database retains up to 101 recent versions. Download a separate JSON copy after each working day and store it on an encrypted drive. It contains private student and payment records.</p><button class=primary onclick="download()">Download backup</button></section>`
+ <button class="primary">Change password</button><output role="status"></output></form></section>`
  $('panel').innerHTML=h
 }
 function options(arr,x){return arr.map(v=>'<option '+(v===x?'selected':'')+'>'+v+'</option>').join('')}
@@ -68,11 +127,100 @@ function form(title,fields,submit){
 }
 function edit(id=0,n=0){
  let s=find(id)||{name:'',phone:'',seat:n,shift,fee:0}
- form(id?'Edit student':'New student',`<label>Name<input required name=name maxlength=70 value="${esc(s.name)}"></label><label>Phone<input name=phone type=tel maxlength=25 value="${esc(s.phone)}"></label><label>Shift<select id=shift name=shift>${options(shifts,s.shift)}</select></label><label>Seat<select id=seat name=seat></select></label><label>Monthly fee from this month (₹)<input type=number required name=fee step=.01 min=0 value="${s.fee/100}"></label>${id?`<p><button type=button class=due onclick="if(confirm('Archive student and release this seat?'))load('archive',{id:${id}})">Archive student</button></p>`:''}`,v=>load('student',{...v,id}))
+ form(id?'Edit student':'New student',`<label>Name<input required name=name maxlength=70 value="${esc(s.name)}"></label><label>Phone<input name=phone type=tel maxlength=25 value="${esc(s.phone)}"></label><label>Shift<select id=shift name=shift>${options(shifts,s.shift)}</select></label><label>Seat<select id=seat name=seat></select></label><label>Monthly fee from this month (₹)<input type=number required name=fee step=.01 min=0 value="${s.fee/100}"></label>`,v=>load('student',{...v,id}))
  function seats(w){$('seat').innerHTML='<option value="0">Unassigned</option>'+options(Array.from({length:db.capacity},(_,i)=>i+1).filter(i=>!taken(i,$('shift').value,id)),w)}
  seats(s.seat);$('shift').onchange=()=>seats(Number($('seat').value))
 }
 function pay(id,due){form('Collect fee',`<p>${esc(find(id).name)} · ${month}</p><label>Amount (₹)<input required type=number min=.01 max="${due/100}" step=.01 name=amount value="${due/100}"></label>`,v=>{if(confirm('Record ₹'+v.amount+' for '+find(id).name+'?'))load('pay',{...v,id,month})})}
+function saveFile(blob,name){
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(blob);a.download=name;a.click()
+ setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+}
+async function exportCsv(){
+ try{saveFile(new Blob([(await api('csv')).csv],{type:'text/csv;charset=utf-8'}),'reading-room-'+db.today+'.csv')}
+ catch(e){alert(e.message)}
+}
+let uploadId=0
+async function previewRestore(input){
+ const out=$('restoreStatus'),panel=$('restorePanel'),file=input.files[0],rev=db.rev
+ panel.replaceChildren();out.textContent=''
+ if(!file)return
+ input.disabled=true
+ input.value=''
+ try{
+  if(file.size>2097152)throw Error('Choose a backup up to 2 MB.')
+  const source=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer())
+  const summary=await api('restorePreview',{source})
+  if(rev!==db.rev)throw Error('Records changed. Choose the file again.')
+  const info=(label,now,then)=>'<tr><td>'+label+'</td><td>'+now+'</td><td>'+then+'</td></tr>'
+  panel.innerHTML=table(['Records','Current','After restore'],[
+   info('Active students',active().length,summary.active),
+   info('Deleted students',db.students.length-active().length,summary.count-summary.active),
+   info('Attendance marks',Object.values(db.attendance||{}).reduce((n,x)=>n+x.length,0),summary.attendance),info('Seat capacity',db.capacity,summary.capacity),
+   info('Payments',db.payments.length,summary.payments),
+   info('Collected',cash(db.payments.reduce((sum,p)=>sum+p.amount,0)),cash(summary.total))
+  ])+'<p class="due"><b>This replaces the entire library.</b> Any changes made since this backup will be lost from the active records. Your admin password stays the same.</p><button id="keepCurrent">1. Save current records</button><form id="restoreForm" hidden><label>Current admin password<input name="password" type="password" autocomplete="current-password" required maxlength="200"></label><button class="primary">2. Restore backup</button></form> <button id="cancelRestore">Cancel</button>'
+  $('cancelRestore').onclick=()=>{panel.replaceChildren();input.value='';out.textContent=''}
+  $('keepCurrent').onclick=async()=>{
+   try{
+    if(rev!==db.rev)throw Error('Refresh and preview again.')
+    const snapshot=await api('read')
+    if(snapshot.rev!==rev)throw Error('Records changed. Refresh and preview again.')
+    const copy=new Blob([JSON.stringify(snapshot)],{type:'application/json'})
+    if(copy.size>2097152)throw Error('Current data exceeds the recovery limit. Restore cancelled.')
+    saveFile(copy,'before-restore-'+snapshot.today+'-v'+rev+'.json')
+    $('restoreForm').hidden=false
+    out.textContent='Check that the JSON backup downloaded before continuing.'
+   }catch(e){out.textContent=e.message}
+  }
+  $('restoreForm').onsubmit=async event=>{
+   event.preventDefault()
+   if(busy||rev!==db.rev)return
+   if(!confirm('Replace all students, seats, attendance and payments with the selected backup?'))return
+   const password=event.target.password.value
+   event.target.reset()
+   busy=true;input.disabled=true
+   panel.querySelectorAll('button').forEach(b=>b.disabled=true)
+   try{
+    db=await api('restore',{password,source,day:summary.day,confirmation:'REPLACE'})
+    draw();$('notice').textContent='Backup restored. Check Students, Seats and Fees.'
+   }catch(e){out.textContent=e.message}
+   finally{busy=false;input.disabled=false;panel.querySelectorAll('button').forEach(b=>b.disabled=false)}
+  }
+ }catch(e){out.textContent=e.message;input.value=''}
+ finally{input.disabled=false}
+}
+
+async function previewCsv(input){
+ const id=++uploadId,rev=db.rev,output=$('csvStatus'),preview=$('csvPreview'),file=input.files[0]
+ preview.replaceChildren();output.textContent=''
+ if(!file)return
+ output.textContent='Checking file…'
+ try{
+  if(file.size>2097152)throw Error('Choose a file up to 2 MB.')
+  const source=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer())
+  const result=await api('preview',{source})
+  if(id!==uploadId||rev!==db.rev)return
+  const {count,payments,total,full,capacity,sample}=result
+  output.textContent=''
+  preview.innerHTML=`<h2>${full?'Restore library · '+capacity+' seats':'Add students'}</h2><p>${count} students · ${payments} payments · ${cash(total)} collected</p><small>Showing ${sample.length} of ${count} students</small>${table(['Name','Seat','Shift','Fee','Joined'],sample.map(s=>`<tr><td>${esc(s.name)}</td><td>${s.seat||'—'}</td><td>${esc(s.shift)}</td><td>${cash(s.fee)}</td><td>${esc(s.joined)}</td></tr>`))}<p><button class="primary" id="csvApply">Confirm import</button> <button id="csvCancel">Cancel</button></p>`
+  $('csvCancel').onclick=()=>{input.value='';preview.replaceChildren()}
+  $('csvApply').onclick=async()=>{
+   if(busy||rev!==db.rev||id!==uploadId)return
+   if(!confirm('Import '+count+' students and '+payments+' payments?'))return
+   busy=true;input.disabled=true;preview.replaceChildren()
+   try{
+    const snapshot=await api('backup')
+    saveFile(snapshot,'before-import-'+db.today+'.json')
+    db=await api('import',{source,day:result.day})
+    draw();$('notice').textContent='Imported '+count+' students and '+payments+' payments.'
+   }catch(e){output.textContent=e.message+' Refresh to check the records before retrying.'}
+   finally{busy=false;input.disabled=false;input.value=''}
+  }
+ }catch(e){output.textContent=e.message;input.value=''}
+}
+
 async function download(){try{let a=document.createElement('a');a.href=URL.createObjectURL(await api('backup'));a.download='reading-room-'+db.today+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}catch(e){alert(e.message)}}
 let token=''
 async function start(){
@@ -118,6 +266,7 @@ function lock(){
  if(old)fetch('/api',{method:'POST',keepalive:true,headers:{'X-Library':'1','X-Session':old,'Content-Type':'application/json'},body:JSON.stringify({action:'logout'})}).catch(()=>{})
  location.reload()
 }
+document.addEventListener('click',e=>{if(!e.target.closest('.sidebar,.mobile-menu'))$('sidebar').classList.remove('open')})
 window.addEventListener('pagehide',()=>{
  if(token)fetch('/api',{method:'POST',keepalive:true,headers:{'X-Library':'1','X-Session':token,'Content-Type':'application/json'},body:JSON.stringify({action:'logout'})}).catch(()=>{})
 })

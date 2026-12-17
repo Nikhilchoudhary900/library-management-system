@@ -6,7 +6,20 @@ function amount(x){
 export function change(db,d,today){
  const m=today.slice(0,7),id=Number(d.id||0),s=db.students.find(x=>x.id===id)
  const paid=month=>db.payments.reduce((n,p)=>n+(p.student===id&&p.month===month?p.amount:0),0)
- if(d.action==='capacity'){
+ if(d.action==='attendance'){
+  const day=d.day
+  check(typeof day==='string'&&/^\d{4}-\d\d-\d\d$/.test(day)&&day<=today&&Number.isFinite(Date.parse(day))&&new Date(day).toISOString().slice(0,10)===day)
+  const eligible=db.students.filter(x=>x.joined<=day&&(!x.ended||x.ended>=day))
+  db.attendance??={}
+  const marked=new Set(db.attendance[day]||[])
+  if(d.all===true)eligible.forEach(x=>marked.add(x.id))
+  else{
+   check(eligible.some(x=>x.id===id)&&typeof d.present==='boolean')
+   if(d.present)marked.add(id)
+   else marked.delete(id)
+  }
+  db.attendance[day]=[...marked]
+ }else if(d.action==='capacity'){
   const c=Number(d.capacity)
   check(Number.isInteger(c)&&c>=1&&c<=1000&&!db.students.some(x=>!x.ended&&x.seat>c),'Keep all assigned seats within the new capacity of 1–1000.')
   db.capacity=c
@@ -23,6 +36,10 @@ export function change(db,d,today){
    db.rates=db.rates.filter(r=>r.student!==student.id||r.month!==m)
    db.rates.unshift({student:student.id,month:m,fee})
   }
+ }else if(d.action==='restoreStudent'){
+  check(s&&s.ended)
+  if(s.seat>db.capacity||db.students.some(x=>!x.ended&&x.seat===s.seat&&(x.shift===s.shift||x.shift==='Full day'||s.shift==='Full day')))s.seat=0
+  s.ended=null
  }else if(d.action==='archive'){
   check(s&&!s.ended);s.ended=today
  }else if(d.action==='pay'){

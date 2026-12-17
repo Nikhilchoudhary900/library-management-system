@@ -1,3 +1,4 @@
+import {backupCSV,prepare} from './csv.mjs'
 import {createServer} from 'node:http'
 import {readFileSync} from 'node:fs'
 import {randomBytes,timingSafeEqual,createHash} from 'node:crypto'
@@ -36,16 +37,17 @@ export const server=createServer(async(req,res)=>{
   if(req.method==='GET'&&req.url==='/health')return send(200,{ok:true})
   if(req.method==='GET'&&req.url==='/'){res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});return res.end(html)}
   if(req.method!=='POST'||req.url!=='/api'||req.headers['x-library']!=='1'||req.headers.origin!=='https://'+req.headers.host)return send(403,{error:'HTTPS required.'})
+  const limit=sessions.has(req.headers['x-session'])?5*1024*1024:8192
   const chunks=[]
   let n=0
-  for await(const c of req){if((n+=c.length)>8192)return send(413,{});chunks.push(c)}
+  for await(const c of req){if((n+=c.length)>limit)return send(413,{error:'File too large.'});chunks.push(c)}
   const d=JSON.parse(Buffer.concat(chunks).toString())
   const token=req.headers['x-session'],now=Date.now()
   for(const [k,v] of limits)if(v.until<=now)limits.delete(k)
   if(d.action!=='login'&&!sessions.has(token))return send(401,{error:'Please sign in again.'})
   const auth=await admin()
   if(d.action!=='login'&&auth.version!==sessions.get(token))return send(401,{error:'Sign in again.'})
-  if(d.action==='login'||d.action==='password'){
+  if(['login','password','restore'].includes(d.action)){
    const ip=String(req.headers['x-forwarded-for']||req.socket.remoteAddress).split(',').pop().trim()
    const l=limits.get(ip)||{count:0,until:now+300000}
    if(l.count>=5)return send(429,{error:'Try again in five minutes.'})
@@ -53,7 +55,7 @@ export const server=createServer(async(req,res)=>{
     timingSafeEqual(digest(password),digest(d.password)):
     timingSafeEqual(await hash(d.password,auth.salt),Buffer.from(auth.verifier,'hex')))
    if(!valid){
-    l.count++;limits.set(ip,l);return send(d.action==='password'?403:401,{error:'Incorrect admin password.'})
+    l.count++;limits.set(ip,l);return send(d.action==='login'?401:403,{error:'Incorrect admin password.'})
    }
    limits.delete(ip)
    if(d.action==='password'){
@@ -65,17 +67,28 @@ export const server=createServer(async(req,res)=>{
     sessions.clear()
     return send(200,{ok:true})
    }
+   if(d.action==='login'){
    const t=randomBytes(32).toString('hex')
    sessions.set(t,auth.version)
    return send(200,{token:t})
+   }
   }
   if(!sessions.has(token))return send(401,{error:'Please sign in again.'})
   if(d.action==='logout'){sessions.delete(token);return send(200,{ok:true})}
   const {rev,records}=await read(),today=new Date(now+19800000).toISOString().slice(0,10)
+  if(d.action==='csv')return send(200,{csv:backupCSV(records)})
   if(['read','backup'].includes(d.action))return send(200,{...records,rev,today})
   const conflict=()=>send(409,{error:'Another device saved changes. Refresh and try again.'})
   if(rev!==d.rev)return conflict()
-  try{change(records,d,today)}catch{return send(400,{error:'Check your entries, shift availability and outstanding fees.'})}
+  const restore=['restore','restorePreview'].includes(d.action)
+  if(d.action==='restore'&&d.confirmation!=='REPLACE')return send(400,{error:'Confirm replacement first.'})
+  if(restore||d.action==='preview'||d.action==='import'){
+   if(['import','restore'].includes(d.action)&&d.day!==today)return send(409,{error:'Preview the file again.'})
+   try{
+    const summary=prepare(records,d.source,today,restore)
+    if(d.action==='preview'||d.action==='restorePreview')return send(200,{...summary,day:today})
+   }catch(e){return send(400,{error:e instanceof TypeError||e instanceof SyntaxError?'Invalid file. Check the backup format.':e.message})}
+  }else try{change(records,d,today)}catch{return send(400,{error:'Check your entries, shift availability and outstanding fees.'})}
   if(!await store('','POST',{rev:rev+1,records}))return conflict()
   if(rev>=100)await store('rev=lte.'+(rev-100),'DELETE').catch(()=>console.warn('History cleanup failed'))
   return send(200,{...records,rev:rev+1,today})
