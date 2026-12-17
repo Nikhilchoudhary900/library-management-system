@@ -99,9 +99,10 @@ function draw(){
 <div class=setting><div><b>Total physical seats</b><small>Applies to both Morning and Evening shifts.</small></div><form class=config onsubmit="event.preventDefault();load('capacity',{capacity:this.capacity.value})"><input type=number name=capacity required min=1 max=1000 value="${db.capacity}"> <button>Save capacity</button></form></div>
 <div class=setting><div><b>Export backup</b><small>Save all students, attendance, fee rates and payments. Keep copies on a separate drive.</small></div><div class=row><button onclick="download()">Export JSON</button><button onclick="exportCsv()">Export CSV</button></div></div>
 <div class=setting><div><b>Restore backup</b><small>Recover the entire library from a full CSV or JSON backup, including StudySpace JSON.</small></div><button class=primary onclick="$('restoreFile').click()">Upload backup</button></div>
+<div class=setting><div><b>Reset data</b><small>Clear students, seat assignments, attendance and payments. Keep your password and seat capacity.</small></div><button class="danger" onclick="openReset()">Reset data</button></div>
 <input hidden id=restoreFile type=file accept=".csv,.json" onchange="previewRestore(this)">
 <output id="restoreStatus" role="status"></output><div id="restorePanel" style="overflow:auto"></div></section><section><h2>Import new students</h2>
-<p>Use the template to add new students. For deleted records, use Restore backup below.</p>
+<p>Use the template to add new students. For deleted records, use Restore backup above.</p>
 <button onclick="saveFile(new Blob(['Name,Phone,Seat,Shift,Monthly Fee,Joining Date,Paid Amount,Fee Month,Payment Date\\r\\n'],{type:'text/csv'}),'Student-Template.csv')">Download CSV template</button>
 <p>Enter fees in rupees, dates as YYYY-MM-DD and shifts as Morning, Evening or Full day. Leave the seat blank for unassigned students. Blank joining dates default to today.</p>
 <details><summary>How to include a payment</summary><p>Use one row per student. Paid Amount is optional. Fee Month uses YYYY-MM and defaults to this month. Payment Date defaults to today. Leave all three blank if unpaid.</p></details>
@@ -132,6 +133,58 @@ function edit(id=0,n=0){
  seats(s.seat);$('shift').onchange=()=>seats(Number($('seat').value))
 }
 function pay(id,due){form('Collect fee',`<p>${esc(find(id).name)} · ${month}</p><label>Amount (₹)<input required type=number min=.01 max="${due/100}" step=.01 name=amount value="${due/100}"></label>`,v=>{if(confirm('Record ₹'+v.amount+' for '+find(id).name+'?'))load('pay',{...v,id,month})})}
+function openReset(){
+ if(busy)return
+ const box=$('box'),rev=db.rev
+ box.innerHTML=`<h2>Reset library data?</h2>
+ <p>This clears all ${db.students.length} students (including deleted students), seat assignments, attendance, fee rates and ${db.payments.length} payments across devices.</p>
+ <p>Your admin password and ${db.capacity} seats stay unchanged. Previous database versions may remain. To recover, use Settings → Restore backup.</p>
+ <button id="saveReset" type="button">Download backup first</button>
+ <form id="resetForm" hidden>
+ <label><input type="checkbox" required style="display:inline;width:auto"> I saved the backup and want to clear these records.</label>
+ <label>Current admin password<input name="password" type="password" autocomplete="current-password" maxlength="200" required></label>
+ <label>Type RESET to confirm<input name="confirmation" pattern="RESET" autocomplete="off" required></label>
+ <button class="danger" type="submit">Reset data</button></form>
+ <output id="resetMessage" role="alert"></output>
+ <button id="cancelReset" type="button">Cancel</button>`
+ const form=$('resetForm'),msg=$('resetMessage'),save=$('saveReset'),cancel=$('cancelReset')
+ let proof
+ box.onclose=()=>{form.reset();proof=null;box.onclose=null}
+ cancel.onclick=()=>box.close()
+ save.onclick=async()=>{
+  save.disabled=true
+  try{
+   const result=await api('resetBackup')
+   if(!box.open||!save.isConnected)return
+   if(result.snapshot.rev!==rev)throw Error('Refresh and try again.')
+   saveFile(new Blob([JSON.stringify(result.snapshot)],{type:'application/json'}),'before-reset-'+db.today+'-v'+rev+'.json')
+   proof=result.proof
+   form.hidden=false
+   save.textContent='Download backup again'
+   msg.textContent='Check your Downloads folder before continuing.'
+  }catch(e){msg.textContent=e.message}
+  finally{save.disabled=false}
+ }
+ form.onsubmit=async e=>{
+  e.preventDefault()
+  if(busy||!proof)return
+  if(db.rev!==rev){msg.textContent='Records changed. Close and try again.';return}
+  const data=Object.fromEntries(new FormData(form))
+  form.reset()
+  busy=true
+  box.oncancel=e=>e.preventDefault()
+  const buttons=box.querySelectorAll('button')
+  buttons.forEach(b=>b.disabled=true)
+  try{
+   db=await api('reset',{...data,proof})
+   search='';filterShift='All';att=db.today;month=db.today.slice(0,7)
+   box.close();draw();$('notice').textContent='Library reset. Use Restore backup to recover the saved records.'
+  }catch(e){msg.textContent=e.message}
+  finally{buttons.forEach(b=>b.disabled=false);busy=false;box.oncancel=null}
+ }
+ box.showModal()
+}
+
 function saveFile(blob,name){
  const a=document.createElement('a')
  a.href=URL.createObjectURL(blob);a.download=name;a.click()

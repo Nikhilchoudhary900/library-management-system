@@ -1,7 +1,7 @@
 import {backupCSV,prepare} from './csv.mjs'
 import {createServer} from 'node:http'
 import {readFileSync} from 'node:fs'
-import {randomBytes,timingSafeEqual,createHash} from 'node:crypto'
+import {randomBytes,timingSafeEqual,createHash,createHmac} from 'node:crypto'
 import {change} from './records.mjs'
 const {SUPABASE_URL:url,SUPABASE_SECRET_KEY:key,ADMIN_PASSWORD:password,PORT=8080}=process.env
 if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(url)||!key||key.startsWith('sb_publishable_')||!password||password.trim().length<16||password.length>200)throw Error('Set the Supabase URL (no trailing slash), secret key and a 16–200 character admin password.')
@@ -47,7 +47,7 @@ export const server=createServer(async(req,res)=>{
   if(d.action!=='login'&&!sessions.has(token))return send(401,{error:'Please sign in again.'})
   const auth=await admin()
   if(d.action!=='login'&&auth.version!==sessions.get(token))return send(401,{error:'Sign in again.'})
-  if(['login','password','restore'].includes(d.action)){
+  if(['login','password','restore','reset'].includes(d.action)){
    const ip=String(req.headers['x-forwarded-for']||req.socket.remoteAddress).split(',').pop().trim()
    const l=limits.get(ip)||{count:0,until:now+300000}
    if(l.count>=5)return send(429,{error:'Try again in five minutes.'})
@@ -82,7 +82,21 @@ export const server=createServer(async(req,res)=>{
   if(rev!==d.rev)return conflict()
   const restore=['restore','restorePreview'].includes(d.action)
   if(d.action==='restore'&&d.confirmation!=='REPLACE')return send(400,{error:'Confirm replacement first.'})
-  if(restore||d.action==='preview'||d.action==='import'){
+  if(d.action==='resetBackup'||d.action==='reset'){
+   if(!records.students.length&&!records.payments.length&&!records.rates.length&&!Object.keys(records.attendance||{}).length)return send(400,{error:'Library is already empty.'})
+   const snapshot={...records,rev,today}
+   const proof=createHmac('sha256',token).update('reset:'+rev+':'+today).digest('hex')
+   if(d.action==='resetBackup'){
+    const source=JSON.stringify(snapshot)
+    try{
+     if(Buffer.byteLength(JSON.stringify({source}))>5*1024*1024)throw Error()
+     prepare({},source,today,true)
+    }catch{return send(400,{error:'Backup could not be validated for recovery. Reset blocked.'})}
+    return send(200,{snapshot,proof})
+   }
+   if(d.confirmation!=='RESET'||d.proof!==proof)return send(400,{error:'Download a fresh backup and type RESET.'})
+   Object.assign(records,{students:[],rates:[],payments:[],attendance:{}})
+  }else if(restore||d.action==='preview'||d.action==='import'){
    if(['import','restore'].includes(d.action)&&d.day!==today)return send(409,{error:'Preview the file again.'})
    try{
     const summary=prepare(records,d.source,today,restore)
