@@ -49,7 +49,11 @@ try{
  await post('read',{},401)
  const other=(await post('login',{password})).token
  token=(await post('login',{password})).token
- const next=randomUUID()
+ const next=randomUUID().slice(0,8)
+ assert.ok(html.includes('New password · at least 8 characters'))
+ assert.ok(html.includes('minlength="8"'))
+ await post('password',{password,next:next.slice(0,7)},400)
+ assert.equal(auth.version,0)
  await post('password',{password:'wrong',next},403)
  await post('password',{password,next:password},400)
  await post('password',{password,next})

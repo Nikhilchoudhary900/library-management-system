@@ -59,7 +59,7 @@ export const server=createServer(async(req,res)=>{
    }
    limits.delete(ip)
    if(d.action==='password'){
-    if(typeof d.next!=='string'||d.next.trim().length<16||d.next.length>200||d.next===d.password)return send(400,{error:'Choose a different password of 16–200 characters.'})
+    if(typeof d.next!=='string'||Array.from(d.next.trim()).length<8||d.next.length>200||d.next===d.password)return send(400,{error:'Choose a different password of 8–200 characters.'})
     const salt=randomBytes(32).toString('hex')
     const verifier=(await hash(d.next,salt)).toString('hex')
     const ok=await store('id=eq.1&version=eq.'+auth.version,'PATCH',{version:auth.version+1,salt,verifier},'reading_admin')

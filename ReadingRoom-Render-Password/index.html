@@ -113,7 +113,7 @@ function draw(){
  <form id="changePassword" style="max-width:420px" onsubmit="updatePassword(event)">
  <input name="username" value="admin" autocomplete="username" hidden>
  <label>Current password<input type="password" name="current" autocomplete="current-password" maxlength="200" required></label>
- <label>New password · at least 16 characters<input type="password" name="replacement" autocomplete="new-password" minlength="16" maxlength="200" required></label>
+ <label>New password · at least 8 characters<input type="password" name="replacement" autocomplete="new-password" minlength="8" maxlength="200" required></label>
  <label>Confirm new password<input type="password" name="confirmation" autocomplete="new-password" maxlength="200" required></label>
  <small>Changing the password signs you out on all devices.</small><br>
  <button class="primary">Change password</button><output role="status"></output></form></section>`
@@ -299,7 +299,7 @@ async function updatePassword(event){
  event.preventDefault()
  const f=event.target,btn=f.querySelector('button'),msg=f.querySelector('output')
  const {current,replacement,confirmation}=Object.fromEntries(new FormData(f))
- if(replacement.trim().length<16)return msg.textContent='Use at least 16 characters.'
+ if(Array.from(replacement.trim()).length<8)return msg.textContent='Use at least 8 characters.'
  if(current===replacement)return msg.textContent='Choose a different password.'
  if(replacement!==confirmation)return msg.textContent='New passwords do not match.'
  btn.disabled=true

@@ -24,7 +24,7 @@ Copy the project URL and the server secret key from the project's API settings. 
 | SUPABASE_SECRET_KEY | Server secret from the dedicated Supabase project |
 | ADMIN_PASSWORD | New unique password of 16 to 200 characters stored in your password manager |
 
-4. Deploy and open the HTTPS URL. If startup fails, verify the project URL, API key and SQL setup. The server checks the database before it starts. To change the password, open Settings > Change password, enter the current password and confirm a new password of 16–200 characters. All sessions are revoked. Save the password securely. ADMIN_PASSWORD is used only until the first change. Keep the environment variable configured. Changing it later cannot override the Supabase password hash. There is no email reset.
+4. Deploy and open the HTTPS URL. If startup fails, verify the project URL, API key and SQL setup. The server checks the database before it starts. To change the password, open Settings > Change password, enter the current password and confirm a new password of 8–200 characters. All sessions are revoked. Save the password securely. ADMIN_PASSWORD is used only until the first change. Keep the environment variable configured. Changing it later cannot override the Supabase password hash. There is no email reset.
 5. Before creating any records, import existing data if needed. Otherwise test with a fictional student, verify from another device and download a backup in Settings. Sign out. There is no timed logout. Sign out manually before leaving a shared device. Refreshing or closing the tab or restarting the service requires a fresh sign-in. Free hosting can sleep and require a fresh sign-in.
 
 ## 3. Optional transfer from the private site
