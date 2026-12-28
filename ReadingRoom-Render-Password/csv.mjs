@@ -1,5 +1,6 @@
 export const template='Name,Phone,Seat,Shift,Monthly Fee,Joining Date,Paid Amount,Fee Month,Payment Date'
 const header='Type,ID,Student ID,Name,Phone,Seat,Shift,Monthly Fee,Joining Date,Leaving Date,Fee Month,Paid Amount,Payment Date,Capacity'
+const headerWithMethod=header+',Payment Method'
 function require(ok,msg){if(!ok)throw Error(msg)}
 const tidy=s=>s.trim().toLowerCase().replace(/[_ -]/g,'')
 const safe=s=>/^[\s]*[=+@'\-]/.test(s)?"'"+s:s
@@ -11,7 +12,7 @@ export function backupCSV(db){
  add('Library','','','','','','','','','','','','',db.capacity)
  for(const s of db.students)add('Student',s.id,'',safe(s.name),safe(s.phone),s.seat,s.shift,rupees(s.fee),s.joined,s.ended)
  for(const r of db.rates)add('Rate','',r.student,'','','','',rupees(r.fee),'','',r.month)
- for(const p of db.payments)add('Payment',p.id,p.student,'','','','','','','',p.month,rupees(p.amount),p.day)
+ for(const p of db.payments)add('Payment',p.id,p.student,'','','','','','','',p.month,rupees(p.amount),p.day,'',p.method||'')
  for(const [day,ids] of Object.entries(db.attendance||{}))for(const id of ids)add('Attendance','',id,'','','','','','','','','',day)
  return '\uFEFF'+lines.join('\r\n')+'\r\n'
 }
@@ -50,7 +51,7 @@ function cents(x){
 function fromCSV(text,today,capacity){
  const rows=parse(text)
  const cols=rows.shift()
- const full=cols.join(',')===header
+ const full=cols.join(',')===header||cols.join(',')===headerWithMethod
  const expected=template.split(',').map(tidy),keys=cols.map(tidy)
  if(!full)require(new Set(keys).size===keys.length&&keys.every(k=>expected.includes(k))&&['name','shift','monthlyfee'].every(k=>keys.includes(k)),'Use the standard template. Name, Shift and Monthly Fee are required.')
  const data={attendance:{},students:[],payments:[],rates:[],capacity:full?0:capacity}
@@ -58,7 +59,7 @@ function fromCSV(text,today,capacity){
   try{
    require(row.length===cols.length,'Wrong number of columns.')
    if(full){
-    const [type,id,student,name,phone,seat,shift,fee,joined,ended,month,amount,day,cap]=row
+    const [type,id,student,name,phone,seat,shift,fee,joined,ended,month,amount,day,cap,method]=row
     if(type==='Library'&&i===0)data.capacity=integer(cap,1000)
     else if(type==='Student')data.students.push({id:integer(id),name:unpack(name),phone:unpack(phone),seat:integer(seat),shift,fee:cents(fee),joined,ended:ended||null})
     else if(type==='Rate')data.rates.push({student:integer(student),month,fee:cents(fee)})
@@ -66,7 +67,7 @@ function fromCSV(text,today,capacity){
      require(date(day),'Invalid attendance date.')
      ;(data.attendance[day]??=[]).push(integer(student))
     }
-    else if(type==='Payment')data.payments.push({id:integer(id),student:integer(student),month,amount:cents(amount),day})
+    else if(type==='Payment')data.payments.push({id:integer(id),student:integer(student),month,amount:cents(amount),day,...(method?{method}:{})})
     else throw Error('Unknown backup row type.')
    }else{
     const v=Object.fromEntries(keys.map((k,j)=>[k,row[j].trim()]))
