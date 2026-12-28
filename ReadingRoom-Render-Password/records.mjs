@@ -48,5 +48,17 @@ export function change(db,d,today){
   const rate=db.rates.find(r=>r.student===id&&r.month<=month)
   check(rate&&n>0&&n+paid(month)<=rate.fee,'Check the outstanding balance.')
   db.payments.unshift({id:db.payments.length+1,student:id,day:today,month,amount:n})
+ }else if(d.action==='editPayment'){
+  const paymentId=Number(d.paymentId),p=db.payments.find(x=>x.id===paymentId)
+  check(p&&Number.isSafeInteger(paymentId),'Payment not found.')
+  const month=d.month,day=d.day,n=amount(d.amount)
+  check(typeof day==='string'&&/^\\d{4}-\\d\\d-\\d\\d$/.test(day)&&day<=today&&Number.isFinite(Date.parse(day))&&new Date(day).toISOString().slice(0,10)===day)
+  check(typeof month==='string'&&/^\\d{4}-(0[1-9]|1[012])$/.test(month)&&day.slice(0,7)===month,'Payment date must be within the selected fee month.')
+  const student=db.students.find(x=>x.id===p.student)
+  check(student&&student.joined<=day&&(!student.ended||student.ended>=day),'Payment date must fall within the student\'s active dates.')
+  const rate=db.rates.find(r=>r.student===p.student&&r.month<=month)
+  const otherPaid=db.payments.reduce((sum,x)=>sum+(x.student===p.student&&x.month===month&&x.id!==paymentId?x.amount:0),0)
+  check(rate&&n>0&&otherPaid+n<=rate.fee,'The edited amount exceeds the fee for this month.')
+  Object.assign(p,{day,month,amount:n})
  }else check(false)
 }
