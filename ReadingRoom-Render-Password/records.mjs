@@ -43,15 +43,17 @@ export function change(db,d,today){
  }else if(d.action==='archive'){
   check(s&&!s.ended);s.ended=today
  }else if(d.action==='pay'){
-  const month=d.month,n=amount(d.amount)
+  const month=d.month,n=amount(d.amount),method=d.method
+  check(['Cash','UPI','Bank Transfer','Debit/Credit Card','Cheque','Other'].includes(method),'Choose a valid payment method.')
   check(s&&/^\d{4}-(0[1-9]|1[012])$/.test(month)&&s.joined.slice(0,7)<=month&&month<=(s.ended||today).slice(0,7))
   const rate=db.rates.find(r=>r.student===id&&r.month<=month)
   check(rate&&n>0&&n+paid(month)<=rate.fee,'Check the outstanding balance.')
-  db.payments.unshift({id:db.payments.length+1,student:id,day:today,month,amount:n})
+  db.payments.unshift({id:db.payments.length+1,student:id,day:today,month,amount:n,method})
  }else if(d.action==='editPayment'){
   const paymentId=Number(d.paymentId),p=db.payments.find(x=>x.id===paymentId)
   check(p&&Number.isSafeInteger(paymentId),'Payment not found.')
-  const month=d.month,day=d.day,n=amount(d.amount)
+  const month=d.month,day=d.day,n=amount(d.amount),method=d.method
+  check(['Cash','UPI','Bank Transfer','Debit/Credit Card','Cheque','Other'].includes(method),'Choose a valid payment method.')
   check(typeof day==='string'&&/^\d{4}-\d\d-\d\d$/.test(day)&&day<=today&&Number.isFinite(Date.parse(day))&&new Date(day).toISOString().slice(0,10)===day)
   check(typeof month==='string'&&/^\d{4}-(0[1-9]|1[012])$/.test(month)&&day.slice(0,7)===month,'Payment date must be within the selected fee month.')
   const student=db.students.find(x=>x.id===p.student)
@@ -59,6 +61,6 @@ export function change(db,d,today){
   const rate=db.rates.find(r=>r.student===p.student&&r.month<=month)
   const otherPaid=db.payments.reduce((sum,x)=>sum+(x.student===p.student&&x.month===month&&x.id!==paymentId?x.amount:0),0)
   check(rate&&n>0&&otherPaid+n<=rate.fee,'The edited amount exceeds the fee for this month.')
-  Object.assign(p,{day,month,amount:n})
+  Object.assign(p,{day,month,amount:n,method})
  }else check(false)
 }
