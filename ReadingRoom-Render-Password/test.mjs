@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
+import {change} from './records.mjs'
 import {randomUUID} from 'node:crypto'
 const html=readFileSync('index.html','utf8')
 new Function(html.split('<script>')[1].split('</script>')[0])
@@ -180,4 +181,17 @@ try{
  console.log('CSV preview, validation, rollback, large file, archive, fees, permission checks and CSV/JSON round trips passed.')
  console.log('Password rotation and restart passed.')
  console.log('Login, access, conflicts, fees, backup and logout passed using a simulated Supabase API.')
+
+ const paymentDb={
+  students:[{id:1,name:'Test student',joined:day,ended:null,fee:70000}],
+  rates:[{student:1,month:day.slice(0,7),fee:70000}],
+  payments:[{id:1,student:1,day,month:day.slice(0,7),amount:20000}]
+ }
+ change(paymentDb,{action:'editPayment',paymentId:1,amount:'250',day,month:day.slice(0,7)},day)
+ assert.equal(paymentDb.payments[0].amount,25000)
+ assert.equal(paymentDb.payments[0].day,day)
+ assert.throws(()=>change(structuredClone(paymentDb),{action:'editPayment',paymentId:1,amount:'800',day,month:day.slice(0,7)},day))
+ assert.throws(()=>change(structuredClone(paymentDb),{action:'editPayment',paymentId:1,amount:'100',day,month:'2020-01'},day))
+ assert.throws(()=>change(structuredClone(paymentDb),{action:'editPayment',paymentId:999,amount:'100',day,month:day.slice(0,7)},day))
+ console.log('Payment edit, amount cap, month/date consistency and missing receipt validation passed.')
 }finally{server.close()}
