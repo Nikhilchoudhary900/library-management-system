@@ -7,8 +7,8 @@ const safe=s=>/^[\s]*[=+@'\-]/.test(s)?"'"+s:s
 const unpack=s=>s.startsWith("'")?s.slice(1):s
 const rupees=n=>(n/100).toFixed(2)
 export function backupCSV(db){
- const lines=[header]
- function add(...fields){lines.push(Array.from({length:14},(_,i)=>'"'+String(fields[i]??'').replaceAll('"','""')+'"').join(','))}
+ const lines=[headerWithMethod]
+ function add(...fields){lines.push(Array.from({length:15},(_,i)=>'"'+String(fields[i]??'').replaceAll('"','""')+'"').join(','))}
  add('Library','','','','','','','','','','','','',db.capacity)
  for(const s of db.students)add('Student',s.id,'',safe(s.name),safe(s.phone),s.seat,s.shift,rupees(s.fee),s.joined,s.ended)
  for(const r of db.rates)add('Rate','',r.student,'','','','',rupees(r.fee),'','',r.month)
