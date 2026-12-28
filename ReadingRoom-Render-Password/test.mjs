@@ -44,7 +44,7 @@ try{
  const a=await post('student',s)
  await post('student',s,409)
  await post('student',{...s,shift:'Full day',rev:1},400)
- await post('pay',{id:1,month:a.today.slice(0,7),amount:200,rev:1})
+ await post('pay',{id:1,month:a.today.slice(0,7),amount:200,method:'Cash',rev:1})
  assert.equal((await post('backup')).payments[0].amount,20000)
  await post('logout')
  await post('read',{},401)
